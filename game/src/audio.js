@@ -1,7 +1,25 @@
 // Emberfall Duels — synthesized WebAudio sound. No audio files.
-let ctx = null, muted = false;
+let ctx = null, muted = false, musicOn = false, musicTimer = null, musicStep = 0;
 export const isMuted = () => muted;
 export function toggleMute() { muted = !muted; return muted; }
+export const isMusicOn = () => musicOn;
+// Ambient loop: a slow tavern arpeggio over Am–F–C–G, all oscillator synth.
+const CHORDS = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
+export function toggleMusic() {
+  musicOn = !musicOn;
+  if (musicOn) {
+    const tick = () => {
+      if (!musicOn) return;
+      const chord = CHORDS[Math.floor(musicStep / 4) % 4];
+      tone(chord[musicStep % 3] * 2, 0.9, 'triangle', 0.028);
+      if (musicStep % 4 === 0) tone(chord[0], 2.2, 'sine', 0.035);
+      musicStep++;
+    };
+    tick();
+    musicTimer = setInterval(tick, 620);
+  } else if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  return musicOn;
+}
 function ac() {
   if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
   if (ctx.state === 'suspended') ctx.resume();
@@ -29,4 +47,8 @@ export const sfx = {
   win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.28, 'triangle', 0.12), i * 140)),
   lose: () => [392, 330, 262, 196].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'triangle', 0.11), i * 160)),
   reward: () => [784, 988, 1175].forEach((f, i) => setTimeout(() => tone(f, 0.2, 'sine', 0.1), i * 110)),
+  resonance: () => [659, 880, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'sine', 0.09), i * 70)),
+  shield: () => { tone(392, 0.25, 'sine', 0.09, 587); tone(784, 0.18, 'triangle', 0.05); },
+  pierce: () => tone(1400, 0.16, 'sawtooth', 0.07, 300),
+  thorns: () => tone(950, 0.09, 'square', 0.05, 620),
 };
