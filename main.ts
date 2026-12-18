@@ -1,16 +1,20 @@
 // Emberfall Duels — make.fun hand-in program (Node 22, stdlib only).
 //
 // The game itself is the static site under game/: an open-table card
-// battler (both hands face-up) with 41 original cards across four Houses,
-// a three-rival campaign with reward drafts between chapters, an AI that
-// plans around your revealed hand, and title / battle / victory / defeat
-// screens. A desktop browser plays it offline with keyboard and mouse.
+// battler (both hands face-up) with 72 original cards across four Houses,
+// a six-rival campaign with reward drafts between chapters, Quick Duel,
+// Draft Arena and a Collection gallery, Resonance / Shield / Pierce /
+// Thorns rules, an AI that plans around your revealed hand, and title /
+// battle / victory / defeat screens. A desktop browser plays it offline
+// with keyboard and mouse.
 // This program copies game/ and screenshots/ beside it into /output and
 // writes the dossier the judge reads, using the vendored make.fun
 // library unchanged.
 //
 // Local check:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // Play locally: node serve.ts   (then open the printed address)
+// Screenshots:  game staging via ?shot=battle|title|win|loss&seed=7
+//               (also collection|draft), 1280x720 JPEGs in screenshots/.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
